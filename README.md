@@ -21,12 +21,12 @@ A lightweight macOS menu bar clipboard history manager. Automatically records ev
 
 ### Download (Recommended)
 
-Download the latest `.dmg` from the [Releases](https://github.com/paster-app/paster/releases) page, open it, and drag **Paster.app** to your `/Applications` folder.
+Download the latest `.dmg` from the [Releases](https://github.com/RuochengWang/paster/releases) page, open it, and drag **Paster.app** to your `/Applications` folder.
 
 ### Build from Source
 
 ```bash
-git clone https://github.com/paster-app/paster.git
+git clone https://github.com/RuochengWang/paster.git
 cd Paster
 open Paster.xcodeproj
 # Product → Archive, or:
