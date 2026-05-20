@@ -22,7 +22,8 @@ Package.resolved
 # CocoaPods
 Pods/
 
-# Claude Code
+# Project internal
+devlog/
 .claude/
 
 # macOS
