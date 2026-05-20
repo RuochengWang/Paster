@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>LSUIElement</key>
+	<true/>
+	<key>CFBundleName</key>
+	<string>Paster</string>
+	<key>CFBundleDisplayName</key>
+	<string>Paster</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0 (beta)</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>CFBundleGetInfoString</key>
+	<string>Clipboard History Manager — record text and images, search, pin, and paste back anytime.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026. All rights reserved.</string>
+</dict>
+</plist>

@@ -1,0 +1,43 @@
+# Xcode
+*.xcuserstate
+*.xcworkspace
+!default.xcworkspace
+xcuserdata/
+DerivedData/
+*.moved-aside
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+Packages/
+Package.resolved
+
+# CocoaPods
+Pods/
+
+# Claude Code
+.claude/
+
+# macOS
+.DS_Store
+*.swp
+*~.nib
+
+# Build
+build/
+*.o
+*.LinkFileList
+
+# Archives
+*.xcarchive
+
+# IDE
+.idea/
+*.xcodeproj/xcuserdata/
