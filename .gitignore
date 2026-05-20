@@ -32,6 +32,7 @@ Pods/
 
 # Build
 build/
+.build/
 *.o
 *.LinkFileList
 
