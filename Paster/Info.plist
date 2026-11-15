@@ -9,9 +9,9 @@
 	<key>CFBundleDisplayName</key>
 	<string>Paster</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0 (beta)</string>
+	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>CFBundleGetInfoString</key>
 	<string>Clipboard History Manager — record text and images, search, pin, and paste back anytime.</string>
 	<key>NSHumanReadableCopyright</key>

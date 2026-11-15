@@ -6,12 +6,14 @@ struct SearchBar: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
-                .foregroundColor(Color(.tertiaryLabelColor))
+                .foregroundStyle(.secondary)
                 .font(.callout)
 
             TextField("Search history...", text: $text)
                 .textFieldStyle(.plain)
                 .font(.body)
+                .accessibilityLabel("Search clipboard history")
+                .accessibilityIdentifier("history.search")
 
             if !text.isEmpty {
                 Button {
@@ -22,17 +24,11 @@ struct SearchBar: View {
                         .font(.callout)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Clear search")
             }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
-        .background(
-            RoundedRectangle(cornerRadius: 8)
-                .fill(Color(.controlBackgroundColor))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(.separatorColor).opacity(0.5), lineWidth: 0.5)
-        )
+        .background(Color(.controlBackgroundColor), in: RoundedRectangle(cornerRadius: 6))
     }
 }

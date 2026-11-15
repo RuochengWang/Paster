@@ -6,9 +6,10 @@ A lightweight macOS menu bar clipboard history manager. Automatically records ev
 
 - **Auto-capture** — Monitors clipboard every 0.5s, records text and images
 - **Instant search** — Type to filter your clipboard history in real time
+- **Browse by type or app** — Switch between All, URLs, and By App; search an app name to jump to its records
 - **Pin & delete** — Pin important items to the top, delete the rest
 - **Configurable retention** — Auto-clean items older than 1 / 3 / 5 days
-- **Privacy filter** — Excludes password managers (1Password, Bitwarden, etc.) by default
+- **Privacy controls** — Choose which apps to exclude; the default list is empty
 - **Launch at login** — Starts automatically, hides in the menu bar
 - **Zero dependencies** — Built entirely with macOS native APIs
 
@@ -41,6 +42,20 @@ xcodebuild -project Paster.xcodeproj -scheme Paster -configuration Release build
 4. Click any item to copy it back to the clipboard
 5. Use the search bar to find specific items
 6. Click the pin icon to keep important items at the top
+7. Use **URLs** to find copied web links, or **By App** to see history grouped by source application
+8. Search for an app such as Safari and click its application entry to view all its records; **All apps** returns to the grouped list
+
+Settings uses one continuous scroll area with a thin overlay scrollbar. Startup preferences appear before the searchable excluded-app list.
+
+### Model checks
+
+Run `swift test` for dependency-free classification, storage, isolated clipboard, settings, and hotkey regression tests. This package checks the core logic; run the macOS app from `Paster.xcodeproj`.
+
+## Version 1.1.0
+
+See the [changelog](CHANGELOG.md) for the full list of changes in this release.
+
+Text is stored as plain text, including its original whitespace. Selecting a record copies it to the clipboard and closes the panel; paste it in the target app as usual. Settings changes and Reset to Defaults are applied only after **Done**.
 
 ## License
 

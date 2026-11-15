@@ -11,7 +11,7 @@ struct AboutView: View {
             } else {
                 Image(systemName: "clipboard.fill")
                     .font(.system(size: 64))
-                    .foregroundColor(Color(red: 0.494, green: 0.784, blue: 0.890))
+                    .foregroundStyle(AppTheme.accentForeground)
                     .frame(width: 96, height: 96)
                     .background(
                         RoundedRectangle(cornerRadius: 22)
@@ -23,7 +23,7 @@ struct AboutView: View {
                 .font(.title)
                 .fontWeight(.semibold)
 
-            Text("Version 1.0 (beta)")
+            Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown")")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
 

@@ -24,7 +24,7 @@ Pods/
 
 # Project internal
 devlog/
-.claude/
+docs/
 
 # macOS
 .DS_Store
@@ -33,7 +33,7 @@ devlog/
 
 # Build
 build/
-.build/
+dist/
 *.o
 *.LinkFileList
 
@@ -43,3 +43,7 @@ build/
 # IDE
 .idea/
 *.xcodeproj/xcuserdata/
+
+# Codex local instructions and private configuration
+.agents/
+AGENTS.md

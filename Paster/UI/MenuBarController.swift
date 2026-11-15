@@ -6,6 +6,7 @@ class MenuBarController: NSObject {
     private var statusItem: NSStatusItem!
     private var popover: NSPopover!
     private var settingsWindow: NSWindow?
+    private var aboutWindow: NSWindow?
 
     let dataStore = DataStore()
     let clipboardMonitor = ClipboardMonitor()
@@ -29,6 +30,8 @@ class MenuBarController: NSObject {
         popover.animates = true
         let contentView = ContentView(openSettings: { [weak self] in
             self?.openSettings()
+        }, onCopy: { [weak self] item in
+            self?.restoreItem(item)
         }).environmentObject(dataStore)
 
         popover.contentViewController = NSHostingController(rootView: contentView)
@@ -47,10 +50,21 @@ class MenuBarController: NSObject {
     }
 
     private func loadAndRegisterHotkey() {
-        let keyCode = UInt16(UserDefaults.standard.integer(forKey: "com.paster.hotkeyKeyCode"))
-        let rawModifiers = UserDefaults.standard.integer(forKey: "com.paster.hotkeyModifiers")
-        let modifiers = NSEvent.ModifierFlags(rawValue: UInt(rawModifiers))
-        HotkeyManager.shared.register(modifierFlags: modifiers, keyCode: keyCode)
+        let preferences = AppPreferences(defaults: .standard, launchAtLogin: false)
+        try? HotkeyManager.shared.register(preferences.shortcut)
+    }
+
+    private func restoreItem(_ item: ClipboardItem) {
+        do {
+            try clipboardMonitor.restore(item)
+            popover.performClose(nil)
+        } catch {
+            popover.performClose(nil)
+            let alert = NSAlert()
+            alert.messageText = "Unable to Copy"
+            alert.informativeText = error.localizedDescription
+            alert.runModal()
+        }
     }
 
     @objc private func togglePopoverViaHotkey() {
@@ -58,6 +72,7 @@ class MenuBarController: NSObject {
         if popover.isShown {
             popover.performClose(nil)
         } else {
+            NSApp.activate()
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         }
     }
@@ -114,6 +129,13 @@ class MenuBarController: NSObject {
     }
 
     @objc private func openAbout() {
+        popover.performClose(nil)
+        NSApp.activate()
+        if let existing = aboutWindow {
+            existing.makeKeyAndOrderFront(nil)
+            return
+        }
+
         let hostingView = NSHostingView(rootView: AboutView())
         hostingView.translatesAutoresizingMaskIntoConstraints = false
 
@@ -127,10 +149,14 @@ class MenuBarController: NSObject {
         window.contentView = hostingView
         window.center()
         window.isReleasedWhenClosed = false
+        window.autorecalculatesKeyViewLoop = true
         window.makeKeyAndOrderFront(nil)
+        aboutWindow = window
     }
 
     @objc private func openSettings() {
+        popover.performClose(nil)
+        NSApp.activate()
         if let existing = settingsWindow, existing.isVisible {
             existing.makeKeyAndOrderFront(nil)
             return
@@ -151,12 +177,14 @@ class MenuBarController: NSObject {
         window.contentView = hostingView
         window.center()
         window.isReleasedWhenClosed = false
+        window.autorecalculatesKeyViewLoop = true
         window.makeKeyAndOrderFront(nil)
         settingsWindow = window
     }
 
     @objc private func quitApp() {
         clipboardMonitor.stop()
+        HotkeyManager.shared.unregister()
         NSApp.terminate(nil)
     }
 }

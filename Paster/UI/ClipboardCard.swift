@@ -3,15 +3,17 @@ import SwiftUI
 struct ClipboardCard: View {
     let item: ClipboardItem
     let dataStore: DataStore
+    var showsSourceApp = true
+    var onCopy: (ClipboardItem) -> Void = { _ in }
 
     @State private var isHovering = false
     @State private var thumbnail: NSImage?
 
     var body: some View {
-        Button {
-            copyToClipboard()
-        } label: {
-            HStack(alignment: .top, spacing: 8) {
+        ZStack(alignment: .topTrailing) {
+            Button {
+                onCopy(item)
+            } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     switch item.contentType {
                     case .text:
@@ -48,7 +50,7 @@ struct ClipboardCard: View {
                                 .font(.caption)
                                 .foregroundColor(Color(.secondaryLabelColor))
                         }
-                        if let app = item.sourceApp {
+                        if showsSourceApp, let app = item.sourceApp {
                             Text("· \(app)")
                                 .font(.caption)
                                 .foregroundColor(Color(.secondaryLabelColor))
@@ -56,33 +58,34 @@ struct ClipboardCard: View {
                         Spacer()
                     }
                 }
-
-                Button {
-                    withAnimation(.easeInOut(duration: 0.15)) {
-                        dataStore.togglePin(item)
-                    }
-                } label: {
-                    Image(systemName: item.isPinned ? "pin.fill" : "pin")
-                        .font(.caption)
-                        .foregroundColor(item.isPinned ? Color(.systemBlue) : Color(.tertiaryLabelColor))
-                }
-                .buttonStyle(.plain)
+                .padding(.trailing, 24)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .background(
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(item.isPinned
-                        ? Color(red: 0.91, green: 0.96, blue: 0.98)
-                        : Color(.controlBackgroundColor))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .stroke(Color(.separatorColor).opacity(0.4), lineWidth: 0.5)
-            )
+            .buttonStyle(.plain)
+
+            Button {
+                dataStore.togglePin(item)
+            } label: {
+                Image(systemName: item.isPinned ? "pin.fill" : "pin")
+                    .font(.caption)
+                    .foregroundStyle(item.isPinned ? Color.primary : Color.secondary)
+                    .frame(width: 24, height: 24)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 6)
+            .padding(.trailing, 4)
+            .help(item.isPinned ? "Unpin item" : "Pin item")
+            .accessibilityLabel(item.isPinned ? "Unpin item" : "Pin item")
         }
-        .buttonStyle(.plain)
+        .background(isHovering ? AppTheme.hoverSurface : Color.clear, in: RoundedRectangle(cornerRadius: 6))
+        .onHover { isHovering = $0 }
         .contextMenu {
+            Button("Copy") { onCopy(item) }
+            Divider()
             Button("Delete") {
                 withAnimation(.easeInOut(duration: 0.2)) {
                     dataStore.deleteItem(item)
@@ -91,19 +94,4 @@ struct ClipboardCard: View {
         }
     }
 
-    private func copyToClipboard() {
-        ClipboardMonitor.shouldIgnoreNextChange = true
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-
-        switch item.contentType {
-        case .text:
-            pasteboard.setString(item.textContent ?? "", forType: .string)
-        case .image:
-            if let fileName = item.imageFileName,
-               let image = dataStore.loadImage(fileName: fileName) {
-                pasteboard.writeObjects([image])
-            }
-        }
-    }
 }

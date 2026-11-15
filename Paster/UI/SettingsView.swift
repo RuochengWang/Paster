@@ -3,134 +3,58 @@ import ServiceManagement
 
 struct SettingsView: View {
     @EnvironmentObject var dataStore: DataStore
-    @State private var excludedApps: [String] = []
+    @State private var draft = AppPreferences()
     @State private var appSearchText = ""
     @State private var installedApps: [String] = []
 
-    @AppStorage("com.paster.hotkeyKeyCode") private var hotkeyKeyCode: Int = 0
-    @AppStorage("com.paster.hotkeyModifiers") private var hotkeyModifiers: Int = 0
+    @State private var saveError: String?
+    @State private var shortcutIssue: String?
 
     private var filteredApps: [String] {
-        let trimmed = appSearchText.trimmingCharacters(in: .whitespaces)
+        let trimmed = appSearchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return installedApps }
         return installedApps.filter { $0.localizedCaseInsensitiveContains(trimmed) }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Settings")
-                .font(.headline)
-                .padding(.horizontal, 20)
-                .padding(.top, 20)
-                .padding(.bottom, 16)
+            HStack(spacing: 12) {
+                Image(systemName: "square.stack.3d.up.fill")
+                    .font(.title2)
+                    .foregroundStyle(AppTheme.accentForeground)
+                    .frame(width: 44, height: 44)
+                    .background(AppTheme.accentSoft, in: RoundedRectangle(cornerRadius: 12))
 
-            Divider()
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Paster")
+                        .font(.title2.weight(.semibold))
+                    Text("Clipboard preferences")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 20)
+            .padding(.bottom, 16)
 
-            ScrollView {
+            ThinScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-
-                    // Retention
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Retention")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                        Picker("", selection: Binding(
-                            get: { dataStore.retentionDays },
-                            set: { dataStore.retentionDays = $0 }
-                        )) {
-                            ForEach(DataStore.RetentionDays.allCases, id: \.self) { option in
-                                Text(option.label).tag(option)
-                            }
-                        }
-                        .pickerStyle(.segmented)
-                        .labelsHidden()
-                        .frame(width: 220)
+                    settingsSection("History", systemImage: "clock.arrow.circlepath", footer: "Pinned items are always kept.") {
+                        historySettings
                     }
-
-                    Divider()
-
-                    // Keyboard shortcut
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Keyboard Shortcut")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                        Text("Global shortcut to show/hide Paster")
-                            .font(.caption)
-                            .foregroundColor(Color(.secondaryLabelColor).opacity(0.7))
-
-                        ShortcutRecorder(
-                            keyCode: Binding(
-                                get: { UInt16(hotkeyKeyCode) },
-                                set: { hotkeyKeyCode = Int($0) }
-                            ),
-                            modifierFlags: Binding(
-                                get: { NSEvent.ModifierFlags(rawValue: UInt(hotkeyModifiers)) },
-                                set: { hotkeyModifiers = Int($0.rawValue) }
-                            )
-                        )
-                    }
-
-                    Divider()
-
-                    // Excluded apps
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Excluded Apps")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                        Text("Clipboard content from these apps will not be recorded")
-                            .font(.caption)
-                            .foregroundColor(Color(.secondaryLabelColor).opacity(0.7))
-
-                        TextField("Search apps...", text: $appSearchText)
-                            .textFieldStyle(.roundedBorder)
-
-                        List(filteredApps, id: \.self) { app in
-                            Button {
-                                if excludedApps.contains(app) {
-                                    excludedApps.removeAll { $0 == app }
-                                } else {
-                                    excludedApps.append(app)
-                                }
-                            } label: {
-                                HStack {
-                                    Image(systemName: excludedApps.contains(app) ? "checkmark.square.fill" : "square")
-                                        .foregroundColor(excludedApps.contains(app) ? .accentColor : .secondary)
-                                    Text(app)
-                                        .foregroundColor(.primary)
-                                    Spacer()
-                                }
-                            }
-                            .buttonStyle(.plain)
+                    settingsSection("Keyboard Shortcut", systemImage: "keyboard") {
+                        shortcutSettings
+                        if let shortcutIssue {
+                            Text(shortcutIssue)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
-                        .listStyle(.plain)
-                        .frame(height: 180)
                     }
-
-                    Divider()
-
-                    // Auto start
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Launch at Login")
-                                    .font(.subheadline)
-                                Text("Automatically start Paster when you log in")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                            Spacer()
-                            Toggle("", isOn: Binding(
-                                get: { SMAppService.mainApp.status == .enabled },
-                                set: { enabled in
-                                    if enabled {
-                                        try? SMAppService.mainApp.register()
-                                    } else {
-                                        try? SMAppService.mainApp.unregister()
-                                    }
-                                }
-                            ))
-                            .toggleStyle(.switch)
-                        }
+                    settingsSection("Startup", systemImage: "power", footer: "Automatically start Paster when you log in.") {
+                        startupSettings
+                    }
+                    settingsSection("Excluded Apps", systemImage: "hand.raised.fill", footer: "Clipboard content from selected apps will not be recorded.") {
+                        excludedAppsSettings
                     }
                 }
                 .padding(.horizontal, 20)
@@ -139,30 +63,132 @@ struct SettingsView: View {
 
             Divider()
 
-            HStack {
-                Button("Cancel") {
-                    NSApp.keyWindow?.close()
-                }
+            PasterGlassGroup {
+                HStack {
+                    Button("Cancel") {
+                        NSApp.keyWindow?.close()
+                    }
+                    .pasterButtonStyle()
 
-                Spacer()
+                    Spacer()
 
-                Button("Reset to Defaults") {
-                    resetToDefaults()
-                }
-                .font(.caption)
+                    Button("Reset to Defaults") {
+                        resetToDefaults()
+                    }
+                    .buttonStyle(.link)
+                    .font(.caption)
+                    .foregroundStyle(AppTheme.accentForeground)
 
-                Button("Done") {
-                    saveAndClose()
+                    Button("Done") {
+                        saveAndClose()
+                    }
+                    .pasterButtonStyle(prominent: true)
+                    .keyboardShortcut(.return)
                 }
-                .keyboardShortcut(.return)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
         }
-        .frame(width: 420, height: 520)
+        .frame(width: 460, height: 600)
+        .tint(AppTheme.accent)
         .onAppear {
-            excludedApps = UserDefaults.standard.stringArray(forKey: "com.paster.excludedApps") ?? []
+            let status = SMAppService.mainApp.status
+            draft = AppPreferences(defaults: .standard, launchAtLogin: status == .enabled || status == .requiresApproval)
+            shortcutIssue = HotkeyManager.shared.lastRegistrationError
             installedApps = getInstalledApps()
+        }
+        .onChange(of: draft.shortcut) { _, _ in shortcutIssue = nil }
+        .alert("Unable to Save Settings", isPresented: Binding(
+            get: { saveError != nil },
+            set: { if !$0 { saveError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(saveError ?? "")
+        }
+    }
+
+    private var historySettings: some View {
+        LabeledContent("Keep history for") {
+            Picker("", selection: $draft.retentionDays) {
+                ForEach(DataStore.RetentionDays.allCases, id: \.self) { option in
+                    Text(option.label).tag(option.rawValue)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .frame(width: 200)
+        }
+    }
+
+    private var shortcutSettings: some View {
+        LabeledContent("Show / hide Paster") {
+            ShortcutRecorder(
+                keyCode: $draft.shortcut.keyCode,
+                modifierFlags: $draft.shortcut.modifierFlags
+            )
+        }
+    }
+
+    private var startupSettings: some View {
+        Toggle("Launch at Login", isOn: $draft.launchAtLogin)
+        .toggleStyle(.switch)
+    }
+
+    private var excludedAppsSettings: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextField("", text: $appSearchText, prompt: Text("Search apps..."))
+                .textFieldStyle(.roundedBorder)
+                .accessibilityLabel("Search excluded apps")
+
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(filteredApps, id: \.self) { app in
+                    Toggle(app, isOn: Binding(
+                        get: { draft.excludedApps.contains(app) },
+                        set: { excluded in
+                            if excluded {
+                                draft.excludedApps.append(app)
+                            } else {
+                                draft.excludedApps.removeAll { $0 == app }
+                            }
+                        }
+                    ))
+                    .toggleStyle(.checkbox)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
+                    .background(
+                        draft.excludedApps.contains(app) ? AppTheme.accentSoft : Color.clear,
+                        in: RoundedRectangle(cornerRadius: 6)
+                    )
+                }
+                if filteredApps.isEmpty {
+                    Text("No matching apps")
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.vertical, 12)
+                }
+            }
+        }
+    }
+
+    private func settingsSection<Content: View>(_ title: String, systemImage: String, footer: String? = nil, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(title, systemImage: systemImage)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AppTheme.accentForeground)
+
+            content()
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(.controlBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
+
+            if let footer {
+                Text(footer)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -183,27 +209,43 @@ struct SettingsView: View {
         return Array(apps).sorted()
     }
 
-    private func saveExcludedApps() {
-        UserDefaults.standard.set(excludedApps, forKey: "com.paster.excludedApps")
-    }
-
     private func saveAndClose() {
-        saveExcludedApps()
-        let keyCode = UInt16(hotkeyKeyCode)
-        let modifiers = NSEvent.ModifierFlags(rawValue: UInt(hotkeyModifiers))
-        NSApp.keyWindow?.close()
-        DispatchQueue.main.async {
-            HotkeyManager.shared.register(modifierFlags: modifiers, keyCode: keyCode)
+        let status = SMAppService.mainApp.status
+        let wasRequested = status == .enabled || status == .requiresApproval
+        let previous = AppPreferences(defaults: .standard, launchAtLogin: wasRequested)
+        do {
+            try HotkeyManager.shared.register(draft.shortcut)
+            do {
+                if draft.launchAtLogin != wasRequested {
+                    if draft.launchAtLogin {
+                        try SMAppService.mainApp.register()
+                    } else {
+                        try SMAppService.mainApp.unregister()
+                    }
+                }
+            } catch {
+                try? HotkeyManager.shared.register(previous.shortcut)
+                throw error
+            }
+            draft.save(to: .standard)
+            dataStore.retentionDays = DataStore.RetentionDays(rawValue: draft.retentionDays) ?? .three
+            let window = NSApp.keyWindow
+            if draft.launchAtLogin, SMAppService.mainApp.status == .requiresApproval {
+                let alert = NSAlert()
+                alert.messageText = "Login Item Needs Approval"
+                alert.informativeText = "Allow Paster in System Settings → General → Login Items to finish enabling launch at login."
+                alert.addButton(withTitle: "Open System Settings")
+                alert.addButton(withTitle: "Later")
+                if alert.runModal() == .alertFirstButtonReturn { SMAppService.openSystemSettingsLoginItems() }
+            }
+            window?.close()
+        } catch {
+            saveError = error.localizedDescription
         }
     }
 
     private func resetToDefaults() {
-        dataStore.retentionDays = .three
-        excludedApps = []
-        hotkeyKeyCode = 0
-        hotkeyModifiers = 0
-        DispatchQueue.main.async {
-            HotkeyManager.shared.unregister()
-        }
+        draft = AppPreferences()
+        appSearchText = ""
     }
 }
