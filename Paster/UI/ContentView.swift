@@ -75,7 +75,7 @@ struct ContentView: View {
                 emptyState
             } else {
                 ThinScrollView(resetID: filterID) {
-                    VStack(alignment: .leading, spacing: 0) {
+                    LazyVStack(alignment: .leading, spacing: 0) {
                         if !matchingApplications.isEmpty {
                             applicationMatches(matchingApplications)
                             Divider()
@@ -84,7 +84,17 @@ struct ContentView: View {
 
                         if selectedCategory == .applications {
                             ForEach(applications) { application in
-                                VStack(alignment: .leading, spacing: 0) {
+                                Section {
+                                    ForEach(application.items) { item in
+                                        ClipboardCard(item: item, dataStore: dataStore, showsSourceApp: false, onCopy: { onCopy?($0) })
+                                    }
+
+                                    if application.id != applications.last?.id {
+                                        Divider()
+                                            .padding(.horizontal, 8)
+                                            .padding(.top, 4)
+                                    }
+                                } header: {
                                     HStack {
                                         Text(application.name)
                                             .lineLimit(1)
@@ -98,16 +108,6 @@ struct ContentView: View {
                                     .padding(.bottom, 2)
                                     .accessibilityAddTraits(.isHeader)
                                     .accessibilityIdentifier("history.applicationHeader.\(application.id)")
-
-                                    ForEach(application.items) { item in
-                                        ClipboardCard(item: item, dataStore: dataStore, showsSourceApp: false, onCopy: { onCopy?($0) })
-                                    }
-
-                                    if application.id != applications.last?.id {
-                                        Divider()
-                                            .padding(.horizontal, 8)
-                                            .padding(.top, 4)
-                                    }
                                 }
                             }
                         } else {
@@ -199,8 +199,8 @@ struct ContentView: View {
     }
 
     private func recordList(_ items: [ClipboardItem]) -> some View {
-        LazyVStack(spacing: 0) {
-            ForEach(items) { item in
+        ForEach(items) { item in
+            VStack(spacing: 0) {
                 ClipboardCard(item: item, dataStore: dataStore, onCopy: { onCopy?($0) })
                 if item.id != items.last?.id {
                     Divider()

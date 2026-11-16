@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.1 (2026-11-16)
+
+### Fixed
+- Correct URL and multiline row heights after switching history categories.
+- Use the system SwiftUI scroll container for history and settings, retaining thin overlay scrollbars.
+- Lazily load application groups and reset the scroll position when changing categories or search filters.
+
 ## v1.1.0 (2026-11-16)
 
 ### Added

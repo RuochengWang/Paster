@@ -51,7 +51,9 @@ Settings uses one continuous scroll area with a thin overlay scrollbar. Startup 
 
 Run `swift test` for dependency-free classification, storage, isolated clipboard, settings, and hotkey regression tests. This package checks the core logic; run the macOS app from `Paster.xcodeproj`.
 
-## Version 1.1.0
+## Version 1.1.1
+
+This update fixes overlapping URL and multiline records and improves scrolling across All, URLs, and By App.
 
 See the [changelog](CHANGELOG.md) for the full list of changes in this release.
 
